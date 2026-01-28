@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS CloudPrep - Simulador de Certificação AWS</title>
+    <meta name="description"
+        content="Simulador completo para praticar questões de certificação AWS com importação JSON e criação manual de questões">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">
+                    <span class="logo-aws">AWS</span>
+                    <span class="logo-name">CloudPrep</span>
+                </h1>
+                <nav class="nav" id="mainNav">
+                    <button class="nav-btn active" data-screen="home">Início</button>
+                    <button class="nav-btn" data-screen="manage">Gerenciar Questões</button>
+                    <button class="nav-btn" data-screen="exam">Fazer Simulado</button>
+                    <button class="nav-btn" data-screen="help">Ajuda</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Home Screen -->
+        <section class="screen active" id="homeScreen">
+            <div class="container">
+                <div class="hero">
+                    <div class="hero-content">
+                        <h2 class="hero-title">Prepare-se para a Certificação AWS</h2>
+                        <p class="hero-subtitle">Pratique com questões de múltipla escolha, importe seus próprios
+                            simulados via JSON e acompanhe seu progresso</p>
+                        <div class="hero-actions">
+                            <button class="btn btn-primary btn-lg" data-action="start-exam">
+                                <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M10 3L3 8L10 13L17 8L10 3Z" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M3 12L10 17L17 12" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                Iniciar Simulado
+                            </button>
+                            <button class="btn btn-secondary btn-lg" data-action="manage-questions">
+                                <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M10 5V15M5 10H15" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                                Criar Questões
+                            </button>
+                        </div>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalQuestions">0</div>
+                            <div class="stat-label">Questões Cadastradas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalExams">0</div>
+                            <div class="stat-label">Simulados Realizados</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="avgScore">0%</div>
+                            <div class="stat-label">Média de Acertos</div>
+                        </div>
+                    </div>
+                    <div class="stats-actions">
+                        <button class="btn btn-secondary btn-sm" id="resetStatsBtn">
+                            <svg class="btn-icon" width="16" height="16" viewBox="0 0 20 20" fill="none">
+                                <path
+                                    d="M4 10C4 6.68629 6.68629 4 10 4C13.3137 4 16 6.68629 16 10C16 13.3137 13.3137 16 10 16C8.34315 16 6.84315 15.3284 5.75736 14.2426"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                <path d="M4 14V10H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                            Zerar Estatísticas
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Manage Questions Screen -->
+        <section class="screen" id="manageScreen">
+            <div class="container">
+                <div class="screen-header">
+                    <h2 class="screen-title">Gerenciar Questões</h2>
+                    <p class="screen-subtitle">Crie questões manualmente ou importe via JSON</p>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="create">Criar Questão</button>
+                    <button class="tab-btn" data-tab="import">Importar JSON</button>
+                    <button class="tab-btn" data-tab="list">Minhas Questões</button>
+                </div>
+
+                <!-- Create Question Tab -->
+                <div class="tab-content active" id="createTab">
+                    <div class="card">
+                        <form id="questionForm">
+                            <div class="form-group">
+                                <label class="form-label">Tipo de Questão</label>
+                                <div class="radio-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="questionType" value="single" checked>
+                                        <span>Múltipla Escolha (1 resposta)</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="questionType" value="multiple">
+                                        <span>Múltiplas Respostas (2+ respostas)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="questionText">Pergunta</label>
+                                <textarea id="questionText" class="form-input" rows="4"
+                                    placeholder="Digite a pergunta aqui..." required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Opções de Resposta</label>
+                                <div id="optionsContainer">
+                                    <div class="option-item">
+                                        <input type="checkbox" class="option-checkbox" data-index="0">
+                                        <input type="text" class="form-input option-input" placeholder="Opção 1"
+                                            required>
+                                        <button type="button" class="btn-icon-only btn-remove"
+                                            data-action="remove-option" disabled>
+                                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                                <path d="M5 5L15 15M5 15L15 5" stroke="currentColor" stroke-width="2"
+                                                    stroke-linecap="round" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="option-item">
+                                        <input type="checkbox" class="option-checkbox" data-index="1">
+                                        <input type="text" class="form-input option-input" placeholder="Opção 2"
+                                            required>
+                                        <button type="button" class="btn-icon-only btn-remove"
+                                            data-action="remove-option" disabled>
+                                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                                <path d="M5 5L15 15M5 15L15 5" stroke="currentColor" stroke-width="2"
+                                                    stroke-linecap="round" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm" id="addOptionBtn">
+                                    <svg class="btn-icon" width="16" height="16" viewBox="0 0 20 20" fill="none">
+                                        <path d="M10 5V15M5 10H15" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" />
+                                    </svg>
+                                    Adicionar Opção
+                                </button>
+                                <p class="form-hint">Marque a(s) resposta(s) correta(s)</p>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="explanation">Explicação</label>
+                                <textarea id="explanation" class="form-input" rows="3"
+                                    placeholder="Explique por que essa é a resposta correta..."></textarea>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Salvar Questão</button>
+                                <button type="button" class="btn btn-secondary" id="resetFormBtn">Limpar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Import JSON Tab -->
+                <div class="tab-content" id="importTab">
+                    <div class="card">
+                        <div class="import-section">
+                            <label class="form-label">Faça upload do arquivo JSON ou cole o conteúdo</label>
+                            <div class="file-upload-section">
+                                <input type="file" id="jsonFileInput" accept=".json" class="file-input">
+                                <label for="jsonFileInput" class="btn btn-secondary">
+                                    <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                        <path d="M10 3V12M10 3L7 6M10 3L13 6" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round" />
+                                        <path d="M3 12V15C3 16.1046 3.89543 17 5 17H15C16.1046 17 17 16.1046 17 15V12"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                    </svg>
+                                    Escolher Arquivo JSON
+                                </label>
+                                <span class="file-name" id="fileName">Nenhum arquivo selecionado</span>
+                            </div>
+                            <div class="divider">
+                                <span>OU</span>
+                            </div>
+                            <textarea id="jsonInput" class="form-input json-input" rows="12"
+                                placeholder='{"questions": [...]}'></textarea>
+                            <div class="form-actions">
+                                <button class="btn btn-primary" id="importJsonBtn">Importar Questões</button>
+                                <button class="btn btn-secondary" id="clearJsonBtn">Limpar</button>
+                            </div>
+                        </div>
+                        <div class="import-help">
+                            <h4>Formato do JSON:</h4>
+                            <pre class="code-block">{
+  "questions": [
+    {
+      "question": "Qual serviço AWS é usado para...",
+      "options": ["EC2", "S3", "Lambda", "RDS"],
+      "correctAnswers": [0],
+      "type": "single",
+      "explanation": "Explicação da resposta"
+    }
+  ]
+}</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- List Questions Tab -->
+                <div class="tab-content" id="listTab">
+                    <div class="questions-list-header">
+                        <h3 class="questions-count">Questões Cadastradas: <span id="questionsCount">0</span></h3>
+                        <button class="btn btn-secondary btn-sm" id="deleteAllQuestionsBtn">
+                            <svg class="btn-icon" width="16" height="16" viewBox="0 0 20 20" fill="none">
+                                <path d="M5 5L15 15M5 15L15 5" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" />
+                            </svg>
+                            Excluir Todas
+                        </button>
+                    </div>
+                    <div class="questions-list" id="questionsList">
+                        <!-- Questions will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Exam Screen -->
+        <section class="screen" id="examScreen">
+            <div class="container">
+                <!-- Exam Setup -->
+                <div id="examSetup" class="exam-setup">
+                    <div class="card">
+                        <h2 class="screen-title">Configurar Simulado</h2>
+                        <div class="form-group">
+                            <label class="form-label" for="numQuestions">Número de Questões</label>
+                            <input type="number" id="numQuestions" class="form-input" min="1" value="10">
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="shuffleQuestions" checked>
+                                <span>Embaralhar questões</span>
+                            </label>
+                        </div>
+                        <button class="btn btn-primary btn-lg" id="startExamBtn">Começar Simulado</button>
+                    </div>
+                </div>
+
+                <!-- Exam In Progress -->
+                <div id="examInProgress" class="exam-progress" style="display: none;">
+                    <div class="exam-header">
+                        <div class="exam-info">
+                            <span class="exam-question-number">Questão <span id="currentQuestionNum">1</span> de <span
+                                    id="totalQuestionsNum">10</span></span>
+                        </div>
+                        <div class="exam-progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+
+                    <div class="exam-content">
+                        <div class="question-card">
+                            <div class="question-type-badge" id="questionTypeBadge">Múltipla Escolha</div>
+                            <h3 class="question-text" id="examQuestionText"></h3>
+                            <div class="question-options" id="examOptions">
+                                <!-- Options will be dynamically inserted -->
+                            </div>
+                        </div>
+
+                        <div class="exam-navigation">
+                            <button class="btn btn-secondary" id="prevQuestionBtn" disabled>
+                                <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M12 5L7 10L12 15" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                Anterior
+                            </button>
+                            <button class="btn btn-secondary" id="exitExamBtn">Sair do Simulado</button>
+                            <button class="btn btn-primary" id="nextQuestionBtn">
+                                Próxima
+                                <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M8 5L13 10L8 15" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </button>
+                            <button class="btn btn-success" id="finishExamBtn" style="display: none;">Finalizar
+                                Simulado</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Screen -->
+        <section class="screen" id="resultsScreen">
+            <div class="container">
+                <div class="results-header">
+                    <h2 class="screen-title">Resultado do Simulado</h2>
+                    <div class="score-card">
+                        <div class="score-circle">
+                            <svg class="score-svg" viewBox="0 0 200 200">
+                                <circle class="score-bg" cx="100" cy="100" r="90"></circle>
+                                <circle class="score-progress" id="scoreCircle" cx="100" cy="100" r="90"></circle>
+                            </svg>
+                            <div class="score-text">
+                                <div class="score-value" id="scoreValue">0%</div>
+                                <div class="score-label">Aproveitamento</div>
+                            </div>
+                        </div>
+                        <div class="score-stats">
+                            <div class="score-stat">
+                                <span class="score-stat-value correct" id="correctCount">0</span>
+                                <span class="score-stat-label">Corretas</span>
+                            </div>
+                            <div class="score-stat">
+                                <span class="score-stat-value incorrect" id="incorrectCount">0</span>
+                                <span class="score-stat-label">Incorretas</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-actions">
+                    <button class="btn btn-primary" id="newExamBtn">Novo Simulado</button>
+                    <button class="btn btn-secondary" id="reviewAnswersBtn">Revisar Respostas</button>
+                </div>
+
+                <div class="results-review" id="resultsReview" style="display: none;">
+                    <h3 class="section-title">Revisão Detalhada</h3>
+                    <div id="reviewList">
+                        <!-- Review items will be dynamically inserted -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Help Screen -->
+        <section class="screen" id="helpScreen">
+            <div class="container">
+                <div class="screen-header">
+                    <h2 class="screen-title">Ajuda - Como Usar o AWS CloudPrep</h2>
+                    <p class="screen-subtitle">Aprenda a importar questões via JSON e usar todas as funcionalidades</p>
+                </div>
+
+                <div class="help-content">
+                    <!-- JSON Format Section -->
+                    <div class="help-section">
+                        <h3 class="help-section-title">📄 Formato do JSON</h3>
+                        <p class="help-text">O AWS CloudPrep aceita questões no formato JSON. Veja a estrutura completa:
+                        </p>
+
+                        <div class="code-example">
+                            <pre class="code-block">{
+  "questions": [
+    {
+      "question": "Texto da sua pergunta aqui",
+      "options": ["Opção A", "Opção B", "Opção C", "Opção D"],
+      "correctAnswers": [1],
+      "type": "single",
+      "explanation": "Explicação da resposta correta"
+    }
+  ]
+}</pre>
+                        </div>
+
+                        <div class="help-fields">
+                            <h4>Campos Obrigatórios:</h4>
+                            <ul class="help-list">
+                                <li><code>question</code> - Texto da pergunta (string)</li>
+                                <li><code>options</code> - Array com as opções de resposta (mínimo 2)</li>
+                                <li><code>correctAnswers</code> - Array com índices das respostas corretas (começa em 0)
+                                </li>
+                                <li><code>type</code> - Tipo da questão: <code>"single"</code> ou
+                                    <code>"multiple"</code>
+                                </li>
+                            </ul>
+                            <h4>Campos Opcionais:</h4>
+                            <ul class="help-list">
+                                <li><code>explanation</code> - Explicação da resposta (recomendado)</li>
+                                <li><code>id</code> - Identificador único (gerado automaticamente se omitido)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Question Types Section -->
+                    <div class="help-section">
+                        <h3 class="help-section-title">🎯 Tipos de Questões</h3>
+
+                        <div class="help-subsection">
+                            <h4>1. Múltipla Escolha (1 resposta correta)</h4>
+                            <p class="help-text">Use <code>type: "single"</code> e apenas 1 índice em
+                                <code>correctAnswers</code>
+                            </p>
+                            <div class="code-example">
+                                <pre class="code-block">{
+  "question": "Qual serviço AWS é usado para armazenamento de objetos?",
+  "options": ["EC2", "S3", "Lambda", "RDS"],
+  "correctAnswers": [1],
+  "type": "single",
+  "explanation": "S3 é o serviço de armazenamento de objetos da AWS"
+}</pre>
+                            </div>
+                        </div>
+
+                        <div class="help-subsection">
+                            <h4>2. Múltiplas Respostas (2+ respostas corretas)</h4>
+                            <p class="help-text">Use <code>type: "multiple"</code> e 2 ou mais índices em
+                                <code>correctAnswers</code>
+                            </p>
+                            <div class="code-example">
+                                <pre class="code-block">{
+  "question": "Quais são características do S3? (Escolha 2)",
+  "options": [
+    "Durabilidade de 11 noves",
+    "Armazenamento de blocos",
+    "Armazenamento de objetos",
+    "Apenas para backups"
+  ],
+  "correctAnswers": [0, 2],
+  "type": "multiple",
+  "explanation": "S3 oferece alta durabilidade e é um serviço de objetos"
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Import Instructions -->
+                    <div class="help-section">
+                        <h3 class="help-section-title">📥 Como Importar Questões</h3>
+
+                        <div class="help-steps">
+                            <div class="help-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Prepare seu arquivo JSON</h4>
+                                    <p>Crie um arquivo <code>.json</code> seguindo o formato acima. Você pode ter
+                                        quantas questões quiser no array <code>questions</code>.</p>
+                                </div>
+                            </div>
+
+                            <div class="help-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Vá para Gerenciar Questões</h4>
+                                    <p>Clique no menu <strong>Gerenciar Questões</strong> e depois na aba
+                                        <strong>Importar JSON</strong>.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="help-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Escolha o método de importação</h4>
+                                    <p><strong>Opção A:</strong> Clique em <strong>"Escolher Arquivo JSON"</strong> e
+                                        selecione seu arquivo</p>
+                                    <p><strong>Opção B:</strong> Cole o conteúdo JSON diretamente no campo de texto</p>
+                                </div>
+                            </div>
+
+                            <div class="help-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Importe as questões</h4>
+                                    <p>Clique em <strong>"Importar Questões"</strong>. O sistema irá validar e importar
+                                        suas questões.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="help-note">
+                            <strong>💡 Dica:</strong> Questões duplicadas são automaticamente detectadas e ignoradas.
+                            Suas novas questões serão adicionadas ao banco existente.
+                        </div>
+                    </div>
+
+                    <!-- Tips Section -->
+                    <div class="help-section">
+                        <h3 class="help-section-title">💡 Dicas e Boas Práticas</h3>
+                        <ul class="help-list">
+                            <li>✅ Sempre inclua explicações detalhadas nas questões</li>
+                            <li>✅ Use no mínimo 4 opções de resposta para maior realismo</li>
+                            <li>✅ Para questões múltiplas, indique claramente quantas respostas escolher</li>
+                            <li>✅ Teste seu JSON em um validador online antes de importar</li>
+                            <li>✅ Mantenha backup dos seus arquivos JSON</li>
+                            <li>✅ Organize questões por tópico em arquivos separados</li>
+                        </ul>
+                    </div>
+
+                    <!-- Common Errors -->
+                    <div class="help-section">
+                        <h3 class="help-section-title">⚠️ Erros Comuns</h3>
+                        <div class="error-list">
+                            <div class="error-item">
+                                <strong>Erro:</strong> "Formato inválido"
+                                <br><strong>Solução:</strong> Verifique se o JSON começa com
+                                <code>{"questions": [...]}</code>
+                            </div>
+                            <div class="error-item">
+                                <strong>Erro:</strong> "Marque pelo menos 2 respostas corretas"
+                                <br><strong>Solução:</strong> Para <code>type: "multiple"</code>, você precisa ter 2+
+                                respostas em <code>correctAnswers</code>
+                            </div>
+                            <div class="error-item">
+                                <strong>Erro:</strong> "Adicione pelo menos 2 opções"
+                                <br><strong>Solução:</strong> O array <code>options</code> deve ter no mínimo 2 itens
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Example File -->
+                    <div class="help-section">
+                        <h3 class="help-section-title">📋 Exemplo Completo</h3>
+                        <p class="help-text">Arquivo JSON com 2 questões (1 single + 1 multiple):</p>
+                        <div class="code-example">
+                            <pre class="code-block">{
+  "questions": [
+    {
+      "question": "Qual pilar do AWS Well-Architected Framework foca em recuperação?",
+      "options": [
+        "Excelência Operacional",
+        "Segurança",
+        "Confiabilidade",
+        "Eficiência de Performance"
+      ],
+      "correctAnswers": [2],
+      "type": "single",
+      "explanation": "O pilar de Confiabilidade garante recuperação de falhas"
+    },
+    {
+      "question": "Quais serviços AWS são usados para banco de dados relacional? (Escolha 2)",
+      "options": [
+        "Amazon RDS",
+        "Amazon DynamoDB",
+        "Amazon Aurora",
+        "Amazon ElastiCache"
+      ],
+      "correctAnswers": [0, 2],
+      "type": "multiple",
+      "explanation": "RDS e Aurora são serviços de banco de dados relacional"
+    }
+  ]
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>AWS CloudPrep - Simulador de Certificação AWS | Desenvolvido para estudantes</p>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>
